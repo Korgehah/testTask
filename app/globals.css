@@ -1,0 +1,165 @@
+:root {
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  /* 100dvh (dynamic viewport) корректно под мобильную адресную
+     строку: не даёт карточке «прыгать» при её появлении/скрытии. */
+  height: 100dvh;
+  overflow: hidden;
+  background: #000;
+  color: #fff;
+  font-family:
+    -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+.app {
+  height: 100dvh;
+}
+
+/* ── Контейнер ленты со scroll-snap ────────────────────────────
+   scroll-snap-type: y mandatory — карточка «залипает» на весь
+   экран, как в TikTok. Нативный momentum-скролл, бесплатно по
+   производительности (не JS-анимация).
+   ──────────────────────────────────────────────────────────── */
+.feed {
+  height: 100dvh;
+  overflow-y: scroll;
+  scroll-snap-type: y mandatory;
+  /* smooth ломает scroll-snap-stop на многих движках — не ставим. */
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+  /* Прячем полосу прокрутки — в ленте она не нужна. */
+  scrollbar-width: none;
+}
+.feed::-webkit-scrollbar {
+  display: none;
+}
+
+/* ── Карточка ──────────────────────────────────────────────────
+   scroll-snap-align: start — верх каждой карточки = точка
+   прилипания. Высота ровно во весь viewport.
+   ──────────────────────────────────────────────────────────── */
+.feed-item {
+  position: relative;
+  height: 100dvh;
+  width: 100%;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  overflow: hidden;
+  background: #0a0a0a;
+}
+
+.feed-item.placeholder {
+  background: #000;
+}
+
+.feed-video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.feed-error {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 14px;
+  background: #000;
+  text-align: center;
+}
+
+/* ── Оверлей с метаданными ───────────────────────────────────── */
+.feed-overlay {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 16px;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0));
+  pointer-events: none;
+}
+
+.feed-overlay h2 {
+  margin: 0 0 4px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.feed-overlay p {
+  margin: 0 0 6px;
+  font-size: 13px;
+  opacity: 0.8;
+}
+
+.feed-badge {
+  display: inline-block;
+  font-size: 12px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+/* ── Шкала «сколько осталось» ──────────────────────────────────
+   Полоса внизу карточки, на всю ширину. Тонкий фоновый трек и
+   более яркая заливка. Ширину заливки пишут не через CSS-переход,
+   а напрямую из rAF-цикла в style.width — поэтому анимация идёт
+   на честных 60 fps, без скачков timeupdate (~4Гц). transition
+   тут намеренно убран: он лишь добавлял бы задержку поверх rAF.
+   pointer-events:none, чтобы не мешать тапу по видео.
+   ──────────────────────────────────────────────────────────── */
+.feed-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: rgba(255, 255, 255, 0.2);
+  pointer-events: none;
+}
+
+.feed-progress-fill {
+  height: 100%;
+  background: #fff;
+  width: 0;
+}
+
+/* ── Кнопка mute/unmute ────────────────────────────────────────
+   Правый нижний угол карточки, поверх видео. Полупрозрачный
+   круглый фон, крупный таргет под палец. pointer-events включены
+   (в отличие от оверлея), stopPropagation в onClick не даёт тапу
+   по кнопке одновременно переключить play/pause у видео.
+   ──────────────────────────────────────────────────────────── */
+.feed-mute {
+  position: absolute;
+  right: 12px;
+  bottom: 16px;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.45);
+  color: #fff;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.feed-mute:active {
+  background: rgba(0, 0, 0, 0.65);
+}
